@@ -166,6 +166,7 @@ const STORY_RULES: readonly StoryRule[] = [
   },
   {
     id: "cache-and-output",
+    retired: true,
     supports: (m, { usage }) => (m.totalCacheReadSharePct ?? 0) >= 65 && usage.outputTokens > 0 &&
       usage.outputTokens / m.totalTokens <= 0.15,
     en: {

@@ -253,7 +253,7 @@ test("Summary keeps days, generated output and total distinct with an input cach
   assert.doesNotMatch(text.join(" "), /сессии по отчётам источников/);
 });
 
-test("English is the default and cache reads plus output set an editable story", () => {
+test("English is the default, high cache read skips the retired cache story, and legacy cache-and-output remains validated", () => {
   const envelope = readEnvelope(usageFixture);
   const { stats, blocklist } = envelope;
   assert.equal(generateDefaultRecapConfig(stats).meta.locale, "en");
@@ -266,7 +266,7 @@ test("English is the default and cache reads plus output set an editable story",
   stats.usage.quarterlyModels[0].models[0].tokens = 1115;
 
   const recap = generateDefaultRecapConfig(stats);
-  assert.deepEqual(recap.meta.autoStory, { id: "cache-and-output", version: 1, locale: "en" });
+  assert.deepEqual(recap.meta.autoStory, { id: "one-day-output", version: 1, locale: "en" });
   recap.persona.title = "My print shop";
   recap.persona.proofTemplate = "Generated: {{outputTokensFormatted}}.";
   recap.callback.closingLine = "The press can rest.";
@@ -276,14 +276,34 @@ test("English is the default and cache reads plus output set an editable story",
   const story = prepared.payload;
   assert.equal(card(story, "arsenal"), undefined);
   const hook = renderText(story, "hook").join(" ");
-  assert.match(hook, /How many of .* tokens were generated\?/);
-  assert.match(hook, /New output: 25\. Cache reads:/);
+  assert.match(hook, /What fit into one day\?/);
+  assert.match(hook, /Models generated 25 tokens\./);
   const persona = renderText(story, "persona").join(" ");
   assert.match(persona, /My print shop/);
   assert.match(persona, /Generated: 25\./);
   const summary = renderText(story, "summary").join(" ");
   assert.match(summary, /My print shop/);
   assert.match(summary, /The press can rest\./);
+
+  // Saved legacy cache-and-output recaps still validate when supported and fail when cache skew disappears.
+  const legacyCache = generateDefaultRecapConfig(stats);
+  legacyCache.meta.autoStory = { id: "cache-and-output", version: 1, locale: "en" };
+  legacyCache.slides[0].headline = "How many of {{totalTokensFormatted}} tokens were generated?";
+  legacyCache.slides[0].subline = "New output: {{outputTokensFormatted}}. Cache reads: {{cacheReadTokensFormatted}}.";
+  legacyCache.callback.openingHook = legacyCache.slides[0].headline;
+  legacyCache.persona.title = "The Cache Print Shop";
+  legacyCache.persona.proofTemplate = "Read from cache: {{cacheReadTokensFormatted}} tokens. Generated: {{outputTokensFormatted}}.";
+  legacyCache.callback.closingLine = "The reading room closes. Print run: {{outputTokensFormatted}} tokens.";
+  assert.deepEqual(preparePublicPayload(stats, legacyCache, blocklist).validationIssues, []);
+
+  const noCache = structuredClone(stats);
+  const flat = { inputTokens: 1090, outputTokens: 25, cacheReadTokens: 0 };
+  Object.assign(noCache.usage, flat, { totalTokens: 1115, cacheHitRatePct: 0 });
+  for (const [row] of [noCache.usage.days, noCache.usage.months, noCache.usage.models, noCache.usage.agents]) {
+    Object.assign(row, flat, { tokens: 1115 });
+  }
+  const stale = preparePublicPayload(noCache, legacyCache, blocklist);
+  assert.ok(stale.validationIssues.some(({ field }) => field === "slides[0].subline" || field === "persona.proofTemplate"));
 });
 
 test("a search first move and a calendar streak give the hook two facts", () => {

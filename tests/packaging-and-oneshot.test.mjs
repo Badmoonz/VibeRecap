@@ -32,10 +32,11 @@ test("skill command prints a self-contained skill and generated reference", () =
   const base = spawnSync(process.execPath, [cli, "skill"], { encoding: "utf8" });
   assert.equal(base.status, 0, base.stderr);
   assert.match(base.stdout, /# VibeRecap/);
-  assert.match(base.stdout, /Play button test/);
+  assert.match(base.stdout, /Writers Room/);
 
   const full = spawnSync(process.execPath, [cli, "skill", "--reference"], { encoding: "utf8" });
   assert.equal(full.status, 0, full.stderr);
+  assert.match(full.stdout, /# VibeRecap Writers Room/);
   for (const id of SOURCE_IDS) {
     assert.ok(full.stdout.includes(`\`${id}\``), `Missing source id ${id} in skill reference`);
   }

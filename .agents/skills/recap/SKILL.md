@@ -1,52 +1,70 @@
 ---
 name: recap
-description: Build or personalize a VibeRecap from local coding-agent stats when asked to recap usage, change its language, or edit its story or presentation.
+description: Build or personalize a VibeRecap from local coding-agent stats, translate its story, or edit its presentation.
 ---
 
 # VibeRecap
 
-Turn local engineering stats into a short story the user would share with a teammate. Pair a hook with evidence they can recognize and a closer that pays it off.
+Turn local coding-agent stats into a sharp, personal 9-slide recap that feels like a smart teammate broke down your year in code — clear, punchy, and genuinely worth sharing.
 
-## Choose the language and scope
+## Editorial voice (read this before writing a single word)
 
-- For a new recap or a requested translation, take the explicitly requested language, then the language of the user's request, then the machine locale, then English. A bare invocation or the language of a log does not establish the user's language. Use a BCP-47 tag. A private-use-only tag leaves the writing language unspecified.
-- Pass the selected tag explicitly when creating a scenario, for example `npx @badmoonz/viberecap init-recap --locale en` (inside a repo checkout you can also use `node prebuilt/cli.mjs` or `viberecap`). Preserve the saved `meta.locale` when editing an existing scenario unless the user asks for a translation.
-- English and Russian have built-in labels, with optional partial `uiLabels` overrides. For any other language, translate the English draft and supply the required keys listed in [references/REFERENCE.md](references/REFERENCE.md), including labels on disabled cards. The optional `canvas.models.quarterLead` and `canvas.persona.sessionFocus` fall back to existing translated labels. Preserve named `{parameter}` slots, source IDs, model names, MCP aliases and `{{metricKey}}` names. Review the prose for language and tone yourself.
+- **Speak directly to the user ("you" / на «ты»).** Sound like a sharp engineer who just looked at their charts and noticed what actually stands out — never like a log report and never like a corporate stand-up comedian.
+- **Clarity and insight beat forced jokes.** Do NOT try to squeeze a pun, rhetorical question, or sitcom gag onto every slide. Most slides should land through **scale, contrast, or a crisp behavioral insight**; keep dry wit light and sparing (1–2 moments at most, only when it flows naturally).
+- **Interpret the chart — never recite its axis labels.** The Canvas card already prints the raw number. Your headline states **what that number means**; your subline gives the sharpest supporting detail, contrast, or human perspective.
+- **Give the user a title they are proud to share.** `persona.title` (2–3 words) should sound like a sharp, instantly understandable engineering identity backed by **two independent, non-trivial signals** (for example, *Subagent Architect* / *Архитектор с флотом* when architecture leads primary session topics and agent tools appear across a large share of sessions). Never use bland single-word job titles (*Coordinator*, *Analyst*, *Developer*) and never use forced novelty gags (*Desk for…*, *Bureau of…*, *TV Show with…*).
+- **Skip predictable environment defaults — anchor on what is genuinely personal.** Never build the hook, title, or main takeaway around patterns that come from the tool itself rather than the user's style:
+  1. **Terminal/shell as default transport:** in Codex, `terminal` (`exec_command`) carries most actions — never treat "started in the terminal" or "terminal led tool calls" as a personal trait.
+  2. **Heavy `cache read` skew:** prompt caching naturally makes cache reads dominate long agent sessions. Let the `Scale` chart show the breakdown; never treat high cache read share or tiny generation share as a hook, title, or surprise. Focus instead on generated output (`outputTokensFormatted`), fresh tokens (`freshTokensFormatted`), active days, and sessions.
+  3. **Upgrading to newer models over the year:** new models launch regularly and moving to newer releases is expected — never treat "new leader each quarter" or "upgraded to newer models" as a personal revelation. On `Models`, highlight stack breadth (`distinctModelsCount`), the main workhorse (`topModel` + share of tokens), or cross-provider mix if present.
+- **Focus on genuinely distinctive personal signals:** calendar streaks and active days, sharp personal pace jumps (`intensityGrowthMultiplier` / peak month), delegation depth (`delegationRatio`), subagent workflows (`agents` calls / `signaturePairLabel`), context compactions, favorite skills (`topSkill`) and MCP servers (`topMcpServer`), primary session focus (`topEngineeringTopicsSummary`), and peak single-day intensity.
+- **Modes:**
+  - **Standard (default):** warm, direct, observant, confident.
+  - **Roast (only when requested):** light, accurate teasing of a real personal habit (e.g., marathon streaks, heavy compactions, or favorite skills), always respectful.
+  - **Hype (only when requested):** bolder pacing and energy, still grounded in real numbers.
 
-## From stats to a finished recap
+## Anti-patterns to cut on sight
 
-1. Read the selected output directory's `stats.json` (default: `./viberecap-output`). Run `npx @badmoonz/viberecap parse --source all --period auto` (or `npx @badmoonz/viberecap` for a one-shot run) for missing stats, a changed source or period, or an older schema. Supported CLI flags and all 20 log sources are listed in [references/REFERENCE.md](references/REFERENCE.md). Use the same `--output-dir` on every command. A ready v3 import has one matching `generationId` in `stats.json` and `.lint-blocklist.json`. If the selected period is empty, report the lack of activity and suggest `--period all`.
-2. Write down two distinctive observations with their units, denominators and source. Choose a story those facts can carry. Standard is direct and warm. Roast, when requested, teases a measured habit. Hype, when requested, gives a strong fact a faster entrance. Keep the same evidence in every mode.
-3. Run `init-recap` only to create a missing scenario or to refresh an untouched auto draft at the user's request. Keep authored edits when parsing again. Set `meta.generatedBy` to `codex` for Codex-written copy or `agent` for another authoring agent. Keep `init-recap` for an untouched default. Preserve `meta.autoStory` when editing so validation can recheck retained template claims against fresh stats.
-4. Run `npx @badmoonz/viberecap validate` and then `npx @badmoonz/viberecap build`. Fix invalid fields and unavailable metrics. On new stats, recheck the basis of the hook and title. If an auto draft fails that check, use `init-recap --force` only for a disposable draft. Preserve existing custom stories and update just the unsupported claims. Deliver the path to the built `recap.html` (remind the user to share only `recap.html` or exported media, never `.lint-blocklist.json`) and briefly name its hook and earned title.
+- **Report-speak / bureaucracy:** "activity was recorded", "tokens were accounted for", "accessed tools", "context compression events", «в журналах зафиксировано», «учтено токенов», «обращался к инструментам», «событий сжатия контекста», «активность за каждый день». Use plain human verbs.
+- **Universal banalities:** "terminal was #1", "97% came from cache / tiny output share", "you upgraded to newer models each quarter".
+- **Forced copywriter gimmicks:** repeating cute questions on every slide ("Who hid the button?", "Where's the collapse button?", "Got a TL;DR?"). If a line sounds like an ad agency trying too hard to be funny, rewrite it straight.
+- **Weak leftover closers:** never end Summary with a stray stat ("After that there were 37 more days"). Close by tying back to the opening hook with human scale or completing the story cleanly.
+- **Cliché titles:** "Code Ninja/Wizard/Guru", "Terminal Master", "Coordinator", "Engineer on the Rise".
 
 ## Write Hook, Persona and Summary together
 
-1. **Skip environment defaults (“the Play button test”).** Never anchor the hook or title on a tool's built-in default transport. In Codex, `terminal` (`exec_command`) is the default vehicle for most actions, so “started in the terminal” (`firstMoveClass = terminal`) or “terminal was the top tool class” describes the harness, not the engineer. Prefer distinctive signals that separate one engineer from another: subagent orchestration (`agents` calls), delegation depth (`delegationRatio`) plus compactions, cache read vs. generated output contrast, intensity surge, calendar streak, model cast, non-trivial openers (`search` / `read` / `planning`), or primary session focus (`topEngineeringTopicsSummary`).
-2. Draft three first lines for the strongest distinctive fact. Put two counts side by side, express the scale in a familiar unit, or ask a question with a measurable answer. Choose the line an engineer could repeat to a teammate. The eyebrow names the subject in one to three words. Aim for 22–52 characters in the headline and one or two lines for the subline. The first line should stand on its own. The second earns its place with a second fact, the denominator or the unit. The player already shows the brand and period.
-3. Give the title a concrete role, object or scene that fits two independent signals. A search-heavy first move and a long active streak can earn “Desk for Where-Is-It?” A large cache read and much smaller generation can earn “Reading Room with a Press.” Heavy delegation plus frequent compactions can earn “The Quick Question Desk.” If the same title fits the opposite numbers or almost every user of the same agent, rewrite it. When only one signal holds up, use a plain, specific fact and a modest title.
-4. Write proof with one or two figures and their scope. Two forms of one ratio count as one signal. A late start window next to a rise in intensity does not show when the rise happened. Finish by answering the opening question or bringing its image back after the evidence.
-5. Put the same template in the Hook headline and `callback.openingHook`. In new scenarios leave the Persona and Summary `headline` and `subline` empty. They render `persona.title`, `persona.proofTemplate` and `callback.closingLine`. Existing nonempty slide text overrides those fields. Check the visible text before editing only one of them.
+For each enabled slide, pick a genuinely personal fact first. Name what the chart already says, then write the one observation a teammate might miss. Use your own wording. If only one signal holds, keep the title modest.
 
-Stop-list for copy: “Mode: acceleration,” “Let's see how your year went,” “onward to new achievements,” “engineer on the rise,” “architect of rhythm,” “terminal master,” “terminal at the ready,” “output tamer,” and “code wizard/guru/ninja.” Replace them with a specific habit or an observable contrast. Reserve claims about records, speed, money, hours saved, code quality or headcount for reports that actually measure them. Write the narrator's joke in your own voice and keep raw prompt quotes out of the script.
+| Slide | Role | Move (illustrating tone and exact denominators — write fresh lines for the actual stats) |
+| --- | --- | --- |
+| `hook` | Open with the single most distinctive personal hook: a marathon streak, dramatic pace surge, heavy subagent delegation, or huge generated output. Headline ~20–50 chars, clear on first glance. Subline adds the sharpest supporting detail. | *"70 days straight without missing a beat."* / *"You averaged {{delegationRatio}} tool calls per Codex prompt."* |
+| `scale` | Put output and cadence into human perspective: generated output (`{{outputTokensFormatted}}`), fresh tokens (`{{freshTokensFormatted}}`), active days, and sessions. Do NOT marvel at prompt caching skew. | *"Models wrote {{outputTokensFormatted}} new tokens across {{reportedSessions}} sessions."* |
+| `growth` | Show the personal turning point: when pace jumped (`×{{intensityGrowthMultiplier}}`), or compare verified month volumes. Skip if unavailable. | *"{{peakMonthLabel}} alone beat the first five months combined."* (Verify exact months and totals.) |
+| `models` | Capture their personal model style: loyalist vs. explorer (`{{distinctModelsCount}}` models), or how much of all tokens their #1 workhorse (`{{topModel}}`) carried across the period. Never marvel at upgrading to newer releases. | *"{{distinctModelsCount}} models showed up, and {{topModel}} carried {{topModelSharePct}}% of all tokens."* |
+| `rhythm` | Capture their real cadence: marathon streak, steady daily habit, or a genuine start-hour peak (don't call a small slice an all-nighter). | *"Ten straight weeks on the board — {{longestStreakDays}} active days without a break."* |
+| `arsenal` | Reveal *how* they work with the agent: average calls per prompt, subagent flows, compactions, favorite skill (`{{topSkill}}` mentions), or top MCP (`{{topMcpServer}}`). | *"You averaged {{delegationRatio}} tool calls per Codex prompt and mentioned {{topSkill}} {{topSkillMentions}} times."* |
+| `spotlight` | Zoom into the biggest single day with what made it intense (time span from first to last event, session count, density — not just repeating date + event count). Skip if `peakDayLabel` is missing. | *"{{peakDaySessions}} active Codex sessions on {{peakDayLabel}}, spanning {{peakDaySpanFormatted}} from first event to last."* |
+| `persona` | Reveal the 2–3 word earned title + 2 direct, verifiable facts in `persona.proofTemplate` that prove that exact title. In new drafts leave slide `headline`, `subline`, `callout`, and `persona.engineeringTheme` empty so Canvas renders `persona.title`, `persona.proofTemplate`, and the automatic top-3 session focus topics. Keep intentional author overrides. | Title: *"Subagent Architect"* · Proof: *"Architecture led 2,741 Codex sessions; agent tools appeared in 7,698 sessions in this sample."* |
+| `summary` | Echo the title (in new drafts leave slide `headline` and `subline` empty) and land a crisp, verifiable `callback.closingLine` that completes the opening hook with human scale. | *"Ten weeks straight. Not a single empty square in your Codex streak."* |
 
-## Place the rest of the evidence
+## Workflow & commands
 
-| Slide | Job |
-| --- | --- |
-| `hook` | Open with the chosen distinctive question or contrast and answer it with one concrete clue. |
-| `scale` | Make the token breakdown tangible with one proportionate metaphor or an actual output count. The tiles already show days, sessions and categories. |
-| `growth` | Use the change in tokens per active day or a clear month by recorded volume. Skip the card when the comparison is unavailable. |
-| `models` | Name the leading model using its public label. Use counts when shares are absent. |
-| `rhythm` | Point to a streak or the calendar. A claim about time of day needs a measured Codex start histogram and the report's time zone. |
-| `arsenal` | Use a distinctive tool class (such as `agents` or `MCP`), tools per prompt, or compactions. Tool calls classified as agents include waits and messages. Their count does not measure the number of agents launched. |
-| `spotlight` | Choose an observed Codex peak day and one detail from it. Skip it without a measured peak. |
-| `persona` | Use the earned title and proof above. Leave `callout` empty to show the top three observed Codex session focus areas automatically, or use `{{topEngineeringTopicsSummary}}`. These are primary session classifications. |
-| `summary` | Echo the title and pay off the hook. Leave enough room for the closing line. |
+1. **Language:** explicit language request > language of user's prompt > machine locale > English (`en`). Ignore the language of pasted logs. Keep existing `meta.locale` when editing unless asked to translate. Use BCP-47.
+2. **Stats:** read `./viberecap-output/stats.json` (or the requested `--output-dir`). If missing, outdated, or scope changed, run `npx @badmoonz/viberecap parse --source all --period auto` (same `--output-dir` on every command). If empty, report it and suggest `--period all`.
+3. **Draft:** if `recap.json` does not exist, run `npx @badmoonz/viberecap init-recap --locale <tag>`. Keep authored edits on re-parse; use `--force` only to reset an untouched draft. Set `meta.generatedBy` to `codex` (for Codex) or `agent` (for other agents) and keep `meta.autoStory`.
+4. **Reference & third languages:** check [references/REFERENCE.md](references/REFERENCE.md) for all `{{metricKey}}` placeholders, CLI flags, and `uiLabels` keys. `en` and `ru` have built-in UI labels; any other language requires translating the story plus all required `uiLabels` keys (preserving `{slot}` names).
+5. **Writers Room pass (1 round):** first run `npx @badmoonz/viberecap validate` locally so Privacy Lint Guard clears your draft. Then run one quick audience pass using [references/writers-room.md](references/writers-room.md) (3 isolated, tool-free reviewers in parallel — Skeptic, Overthinker, Teammate — or one 3-lens self-pass if isolated subagents are unavailable). Apply 0–3 targeted edits from their feedback.
+6. **Final validate & build:** match `hook.headline` with `callback.openingHook`. Verify resolved lengths (eyebrow ≤48, headline ≤84, subline/callout ≤140, title ≤48, proof ≤140, closingLine ≤110; slide 2–20s, total ≤90s). Run `npx @badmoonz/viberecap validate` then `npx @badmoonz/viberecap build`, and return the path to `recap.html`. Share only `recap.html` or exported media; keep `.lint-blocklist.json` local.
 
-## Check claims and substitutions
+## Fact & privacy guardrails (keep honest, keep concise)
 
-- For usage-only reports, build from generated output, cache categories, model totals and the calendar. For partial Codex coverage, qualify claims as observed Codex activity. Compactions are logged events. A token input total can include context and span sources, so dividing it by a Codex prompt count does not establish prompt size.
-- Distinguish input cache hit (`cacheHitRatePct`, read divided by input + write + read) and cache read as a share of all tokens (`totalCacheReadSharePct`). Output already includes reasoning. Treat `null` as unobserved and explicit zero as measured. When reasoning exceeds output, show the mismatch without a share. If `breakdownInconsistent` is true, describe the available absolute counts and the mismatch, or choose a different angle.
-- Use `{{metricKey}}` from [references/REFERENCE.md](references/REFERENCE.md). Example pairs include `delegationRatio` with `compactionsCountFormatted`, `cacheReadTokensFormatted` with `outputTokensFormatted`, and non-terminal `firstMoveClass` (`search` / `read`) with `firstMoveSharePct` and `longestStreakDays`. Drop or rewrite a claim if a required metric is missing. Keep personal paths, project and branch names, commands and raw prompts out of text and overrides.
-- Check text after substitutions. Slide limits are 48 for eyebrow, 84 for headline, and 140 each for subline and callout. Persona has 48 for title, 140 for proof and 90 for engineering theme. The closing line has 110. Prefer 12–30 characters for the title and 15–65 for the closer. Let Canvas wrap the text. Keep each card at 2–20 seconds and the whole recap within 90 seconds.
+- **Scope once, then write naturally.** For partial Codex data, establish the scope once on the card ("in your Codex sample" is enough), then write naturally. Keep public aliases intact. Recheck literal numbers and comparisons after a new parse.
+- **Keep denominators exact:**
+  - `agents` tool calls include waits/messages — say "agent-tool calls" or "agent tools in N sessions", not "launched N agents".
+  - `signaturePairLabel` is the top adjacent tool-class pair across `signatureSessions` sessions — check what classes it actually contains.
+  - `peakDaySessions` counts distinct sessions active that day — not simultaneous tabs.
+  - `cacheHitRatePct` is input cache hit; `totalCacheReadSharePct` is share of all tokens; `output` already includes `reasoning`; `null` means unmeasured.
+  - If `breakdownInconsistent` is true, use absolute counts and note the mismatch instead of composition percentages.
+  - For usage-only reports (no Codex behavior), build the story from generated output, total volume, calendar streaks/days, pace growth, and model stack breadth or flagship share.
+- **Privacy:** never put project/repo/branch names, local paths, raw commands, or raw prompt quotes into text or `uiLabels`.
+- **Self-check before `validate`:** read the **visible** text of all 9 slides aloud (including `persona.title`, `persona.proofTemplate`, and `callback.closingLine`). Does it sound like a sharp human engineer — clear, personal, factually exact, zero bureaucracy, zero forced puns, zero universal banalities (terminal, cache skew, model upgrades)? If any line fails that check, rewrite it.

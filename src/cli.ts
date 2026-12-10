@@ -237,8 +237,10 @@ async function cmdValidateOrBuild(command: "validate" | "build", flags: Map<stri
 }
 
 function cmdSkill(flags: Map<string, string[]>): number {
-  const skillPath = path.join(REPO_ROOT, ".agents", "skills", "recap", "SKILL.md");
-  const refPath = path.join(REPO_ROOT, ".agents", "skills", "recap", "references", "REFERENCE.md");
+  const skillDir = path.join(REPO_ROOT, ".agents", "skills", "recap");
+  const skillPath = path.join(skillDir, "SKILL.md");
+  const writersRoomPath = path.join(skillDir, "references", "writers-room.md");
+  const refPath = path.join(skillDir, "references", "REFERENCE.md");
   if (!fs.existsSync(skillPath)) {
     throw new Error("Не удалось найти встроенный файл скилла SKILL.md.");
   }
@@ -247,13 +249,17 @@ function cmdSkill(flags: Map<string, string[]>): number {
     if (!fs.existsSync(refPath)) {
       throw new Error("Не удалось найти справочник скилла references/REFERENCE.md.");
     }
-    const refText = fs.readFileSync(refPath, "utf8").trimEnd();
-    console.log(`${skillText}\n\n---\n\n${refText}`);
+    const sections = [skillText];
+    if (fs.existsSync(writersRoomPath)) {
+      sections.push(fs.readFileSync(writersRoomPath, "utf8").trimEnd());
+    }
+    sections.push(fs.readFileSync(refPath, "utf8").trimEnd());
+    console.log(sections.join("\n\n---\n\n"));
     return 0;
   }
   console.log(skillText);
   if (fs.existsSync(refPath)) {
-    console.log(`\n<!-- For the full metric & uiLabels reference, run: npx @badmoonz/viberecap skill --reference -->`);
+    console.log(`\n<!-- For the Writers Room templates and full metric/uiLabels reference, run: npx @badmoonz/viberecap skill --reference -->`);
   }
   return 0;
 }
