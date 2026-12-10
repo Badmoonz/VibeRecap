@@ -1,7 +1,7 @@
 # Dependencies & build output
 node_modules/
 dist/
-/prebuilt/bin/
+/prebuilt/
 /scanner/target/
 
 # Personal recap data & generated artifacts (NEVER commit!)

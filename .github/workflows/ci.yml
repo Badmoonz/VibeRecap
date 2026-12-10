@@ -49,11 +49,11 @@ jobs:
           npm run typecheck
           npm test
 
-      - name: Verify prebuilt bundles and skill reference are up to date
+      - name: Verify skill reference is up to date
         shell: bash
         run: |
           npm run generate:skill-ref
-          git diff --exit-code prebuilt/cli.mjs prebuilt/player.js .agents/skills/recap/references/REFERENCE.md
+          git diff --exit-code .agents/skills/recap/references/REFERENCE.md
           git diff --check
 
       - name: Smoke-test real npm pack + isolated install outside checkout
