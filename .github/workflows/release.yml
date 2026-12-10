@@ -47,8 +47,10 @@ jobs:
           cache: npm
 
       - name: Ensure Rust target installed
+        working-directory: scanner
         shell: bash
         run: |
+          rustup show active-toolchain
           rustup target add "${{ matrix.target }}"
           rustc -vV
 

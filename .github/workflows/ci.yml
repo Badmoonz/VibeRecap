@@ -27,6 +27,7 @@ jobs:
           cache: npm
 
       - name: Install Rust toolchain (from scanner/rust-toolchain.toml)
+        working-directory: scanner
         shell: bash
         run: |
           rustup show active-toolchain
