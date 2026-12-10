@@ -127,6 +127,8 @@ jobs:
 
       - name: Publish platform scanner packages to npm (OIDC provenance)
         if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         shell: bash
         run: |
           for pkg in dist/npm-packages/viberecap-scanner-*; do
@@ -136,6 +138,8 @@ jobs:
 
       - name: Publish @badmoonz/viberecap to npm (OIDC provenance)
         if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         shell: bash
         run: |
           (cd dist/npm-packages/viberecap && npm publish --provenance --access public)
