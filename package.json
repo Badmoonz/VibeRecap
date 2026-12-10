@@ -1,0 +1,39 @@
+{
+  "name": "vibe-recap",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Personal coding-agent usage recap with a 9:16 offline player and MP4, WebM and PNG exports",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Badmoonz/VibeRecap.git"
+  },
+  "bin": {
+    "viberecap": "./prebuilt/cli.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build:scanner": "node scripts/build-scanner.mjs",
+    "build:prebuilt": "node scripts/build-prebuilt.mjs",
+    "build:cli": "npm run build:prebuilt && esbuild src/cli.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/cli.mjs && esbuild src/lib.ts --bundle --platform=node --format=esm --target=node20 --packages=external --outfile=dist/lib.mjs",
+    "generate:skill-ref": "npm run build:cli && node scripts/generate-skill-reference.mjs",
+    "stage:npm": "npm run build:cli && node scripts/stage-npm-packages.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build:cli && node --test tests/*.test.mjs",
+    "parse": "node prebuilt/cli.mjs parse",
+    "init-recap": "node prebuilt/cli.mjs init-recap",
+    "validate": "node prebuilt/cli.mjs validate",
+    "build-recap": "node prebuilt/cli.mjs build"
+  },
+  "dependencies": {
+    "mp4-muxer": "5.2.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "esbuild": "0.28.2",
+    "typescript": "5.8.3"
+  }
+}

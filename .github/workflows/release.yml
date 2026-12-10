@@ -1,0 +1,148 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semver version to stage (e.g. 0.1.0); leave empty to derive from tag or package.json"
+        required: false
+        default: ""
+      dry_run:
+        description: "Build, verify and stage tarballs without publishing to npm or GitHub Releases"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-scanner:
+    name: Build scanner (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: macos-15
+            target: x86_64-apple-darwin
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Ensure Rust target installed
+        shell: bash
+        run: |
+          rustup target add "${{ matrix.target }}"
+          rustc -vV
+
+      - name: Build scanner for ${{ matrix.target }}
+        run: node scripts/build-scanner.mjs --target ${{ matrix.target }} --by-triple --out-dir dist/release-bins
+
+      - name: Upload scanner artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scanner-${{ matrix.target }}
+          path: dist/release-bins/*
+          if-no-files-found: error
+
+  publish:
+    name: Stage, verify and publish
+    needs: build-scanner
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+          cache: npm
+
+      - name: Install Node dependencies and run TS tests
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Download all 5 scanner binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: scanner-*
+          path: dist/release-bins
+          merge-multiple: true
+
+      - name: Compute SHA256SUMS for release binaries
+        shell: bash
+        run: |
+          (cd dist/release-bins && sha256sum viberecap-scanner-* > SHA256SUMS.txt)
+          cat dist/release-bins/SHA256SUMS.txt
+
+      - name: Stage all 6 npm packages
+        id: stage
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="$(node -p 'require("./package.json").version')"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          node scripts/stage-npm-packages.mjs --binaries-dir dist/release-bins --version "$VERSION" --out-dir dist/npm-packages
+
+      - name: Pack tarballs for verification
+        shell: bash
+        run: |
+          mkdir -p dist/tarballs
+          for pkg in dist/npm-packages/*; do
+            (cd "$pkg" && npm pack --pack-destination "$GITHUB_WORKSPACE/dist/tarballs")
+          done
+          ls -lh dist/tarballs
+
+      - name: Publish platform scanner packages to npm (OIDC provenance)
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        shell: bash
+        run: |
+          for pkg in dist/npm-packages/viberecap-scanner-*; do
+            echo "Publishing $pkg..."
+            (cd "$pkg" && npm publish --provenance --access public)
+          done
+
+      - name: Publish @badmoonz/viberecap to npm (OIDC provenance)
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        shell: bash
+        run: |
+          (cd dist/npm-packages/viberecap && npm publish --provenance --access public)
+
+      - name: Create GitHub Release with binaries and checksums
+        if: ${{ github.event_name == 'push' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/release-bins/* \
+            --title "VibeRecap ${GITHUB_REF_NAME}" \
+            --generate-notes

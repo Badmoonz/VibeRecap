@@ -1,0 +1,110 @@
+{
+  "protocolVersion": 1,
+  "stats": {
+    "schemaVersion": 3,
+    "generationId": "f6e5d4c3b2a10987654321fe",
+    "generatedAt": "2026-01-02T12:00:00Z",
+    "timezone": "UTC",
+    "period": {
+      "mode": "all",
+      "year": null,
+      "startDate": "2026-01-01",
+      "endDate": "2026-01-01",
+      "spanDays": 1,
+      "shortHistory": true,
+      "empty": false
+    },
+    "sources": [
+      { "id": "claude", "label": "Claude Code", "status": "ok", "skippedItems": 0 }
+    ],
+    "usage": {
+      "totalTokens": 60,
+      "inputTokens": 60,
+      "outputTokens": 0,
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheHitRatePct": 0,
+      "reasoningOutputTokens": null,
+      "breakdownInconsistent": false,
+      "reportedSessions": 1,
+      "activeDays": 1,
+      "longestStreakDays": 1,
+      "longestStreakStart": "2026-01-01",
+      "longestStreakEnd": "2026-01-01",
+      "modelAttributionStatus": "complete",
+      "unattributedModelTokens": 0,
+      "days": [
+        {
+          "date": "2026-01-01",
+          "tokens": 60,
+          "inputTokens": 60,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2026-01",
+          "activeDays": 1,
+          "tokens": 60,
+          "inputTokens": 60,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ],
+      "models": [
+        {
+          "model": "claude-sonnet-4-5",
+          "tokens": 60,
+          "inputTokens": 60,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ],
+      "quarterlyModels": [
+        {
+          "quarter": "2026-Q1",
+          "totalTokens": 60,
+          "topModel": "claude-sonnet-4-5",
+          "models": [
+            { "model": "claude-sonnet-4-5", "tokens": 60 }
+          ]
+        }
+      ],
+      "agents": [
+        {
+          "id": "claude",
+          "label": "Claude Code",
+          "tokens": 60,
+          "reportedSessions": 1,
+          "inputTokens": 60,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ]
+    },
+    "codexBehavior": null,
+    "diagnostics": {
+      "readErrorsCount": 0,
+      "malformedLinesCount": 0,
+      "skippedFilesCount": 0
+    },
+    "seedHash": "d6bfa3a2e249d5ee"
+  },
+  "blocklist": {
+    "schemaVersion": 1,
+    "generationId": "f6e5d4c3b2a10987654321fe",
+    "projectTokens": [],
+    "allowedMcpNames": [],
+    "allowedSkillNames": [],
+    "allowedModelNames": ["claude-sonnet-4-5"]
+  }
+}

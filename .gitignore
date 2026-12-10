@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+/prebuilt/bin/
+/scanner/target/
+
+# Personal recap data & generated artifacts (NEVER commit!)
+output/
+viberecap-output/
+
+# Accidental media / export drops
+*.mp4
+*.webm
+*.zip
+
+# Local env & OS/editor noise
+.env
+.env.*
+.DS_Store
+*.log
+.idea/

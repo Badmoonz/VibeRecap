@@ -1,0 +1,218 @@
+{
+  "protocolVersion": 1,
+  "stats": {
+    "schemaVersion": 3,
+    "generationId": "a1b2c3d4e5f60718293a4b5c",
+    "generatedAt": "2026-01-02T12:00:00Z",
+    "timezone": "UTC",
+    "period": {
+      "mode": "all",
+      "year": null,
+      "startDate": "2025-12-31",
+      "endDate": "2026-01-01",
+      "spanDays": 2,
+      "shortHistory": true,
+      "empty": false
+    },
+    "sources": [
+      { "id": "codex", "label": "Codex", "status": "ok", "skippedItems": 0 },
+      { "id": "claude", "label": "Claude Code", "status": "ok", "skippedItems": 0 },
+      { "id": "opencode", "label": "OpenCode", "status": "ok", "skippedItems": 0 }
+    ],
+    "usage": {
+      "totalTokens": 200,
+      "inputTokens": 120,
+      "outputTokens": 0,
+      "cacheCreationTokens": 0,
+      "cacheReadTokens": 80,
+      "cacheHitRatePct": 40,
+      "reasoningOutputTokens": null,
+      "breakdownInconsistent": false,
+      "reportedSessions": 3,
+      "activeDays": 2,
+      "longestStreakDays": 2,
+      "longestStreakStart": "2025-12-31",
+      "longestStreakEnd": "2026-01-01",
+      "modelAttributionStatus": "complete",
+      "unattributedModelTokens": 0,
+      "days": [
+        {
+          "date": "2025-12-31",
+          "tokens": 100,
+          "inputTokens": 20,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 80,
+          "breakdownInconsistent": false
+        },
+        {
+          "date": "2026-01-01",
+          "tokens": 100,
+          "inputTokens": 100,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ],
+      "months": [
+        {
+          "month": "2025-12",
+          "activeDays": 1,
+          "tokens": 100,
+          "inputTokens": 20,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 80,
+          "breakdownInconsistent": false
+        },
+        {
+          "month": "2026-01",
+          "activeDays": 1,
+          "tokens": 100,
+          "inputTokens": 100,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ],
+      "models": [
+        {
+          "model": "gpt-5.4",
+          "tokens": 100,
+          "inputTokens": 20,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 80,
+          "breakdownInconsistent": false
+        },
+        {
+          "model": "claude-sonnet-4-5",
+          "tokens": 60,
+          "inputTokens": 60,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        },
+        {
+          "model": "gemini-2.5-pro",
+          "tokens": 40,
+          "inputTokens": 40,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ],
+      "quarterlyModels": [
+        {
+          "quarter": "2025-Q4",
+          "totalTokens": 100,
+          "topModel": "gpt-5.4",
+          "models": [
+            { "model": "gpt-5.4", "tokens": 100 }
+          ]
+        },
+        {
+          "quarter": "2026-Q1",
+          "totalTokens": 100,
+          "topModel": "claude-sonnet-4-5",
+          "models": [
+            { "model": "claude-sonnet-4-5", "tokens": 60 },
+            { "model": "gemini-2.5-pro", "tokens": 40 }
+          ]
+        }
+      ],
+      "agents": [
+        {
+          "id": "codex",
+          "label": "Codex",
+          "tokens": 100,
+          "reportedSessions": 1,
+          "inputTokens": 20,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 80,
+          "breakdownInconsistent": false
+        },
+        {
+          "id": "claude",
+          "label": "Claude Code",
+          "tokens": 60,
+          "reportedSessions": 1,
+          "inputTokens": 60,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        },
+        {
+          "id": "opencode",
+          "label": "OpenCode",
+          "tokens": 40,
+          "reportedSessions": 1,
+          "inputTokens": 40,
+          "outputTokens": 0,
+          "cacheCreationTokens": 0,
+          "cacheReadTokens": 0,
+          "breakdownInconsistent": false
+        }
+      ]
+    },
+    "codexBehavior": {
+      "source": "codex",
+      "status": "complete",
+      "observedFiles": 1,
+      "observedSessions": 1,
+      "totalToolCalls": 5,
+      "toolCallsWithoutCallId": 0,
+      "humanPromptsCount": 2,
+      "compactionsCount": 0,
+      "politenessCount": 1,
+      "hourlyStarts24": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+      "toolClassCounts": [
+        { "toolClass": "терминал", "calls": 2, "sessions": 1 },
+        { "toolClass": "MCP", "calls": 1, "sessions": 1 },
+        { "toolClass": "поиск", "calls": 1, "sessions": 1 },
+        { "toolClass": "правка", "calls": 1, "sessions": 1 }
+      ],
+      "firstMoveClass": "поиск",
+      "firstMoveCount": 1,
+      "firstMoveSessionsTotal": 1,
+      "signaturePairFrom": "поиск",
+      "signaturePairTo": "правка",
+      "signatureSessions": 1,
+      "topMcpServers": [
+        { "name": "context7", "calls": 1, "sessions": 1 }
+      ],
+      "topSkills": [
+        { "name": "recap", "mentions": 1, "sessions": 1 }
+      ],
+      "engineeringTopics": [],
+      "peakDay": {
+        "date": "2025-12-31",
+        "sessions": 1,
+        "events": 7,
+        "spanMinutes": 30,
+        "timelineClasses": ["поиск", "правка", "MCP", "терминал", "терминал"],
+        "topClass": "терминал"
+      }
+    },
+    "diagnostics": {
+      "readErrorsCount": 0,
+      "malformedLinesCount": 0,
+      "skippedFilesCount": 0
+    },
+    "seedHash": "c7d6e2436c81b623"
+  },
+  "blocklist": {
+    "schemaVersion": 1,
+    "generationId": "a1b2c3d4e5f60718293a4b5c",
+    "projectTokens": ["secret-alpha"],
+    "allowedMcpNames": ["context7"],
+    "allowedSkillNames": ["recap"],
+    "allowedModelNames": ["claude-sonnet-4-5", "gemini-2.5-pro", "gpt-5.4"]
+  }
+}

@@ -1,0 +1,4 @@
+[toolchain]
+# The pinned ccusage adapters use unstable trim_prefix_suffix.
+channel = "nightly-2026-11-24"
+profile = "minimal"

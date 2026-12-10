@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install Rust toolchain (from scanner/rust-toolchain.toml)
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          rustc -vV
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run Rust clippy and tests
+        run: |
+          cargo clippy --manifest-path scanner/Cargo.toml --locked --all-targets -- -D warnings
+          cargo test --manifest-path scanner/Cargo.toml --locked
+
+      - name: Build scanner binary
+        run: npm run build:scanner
+
+      - name: Run TypeScript typecheck and Node tests
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Verify prebuilt bundles and skill reference are up to date
+        shell: bash
+        run: |
+          npm run generate:skill-ref
+          git diff --exit-code prebuilt/cli.mjs prebuilt/player.js .agents/skills/recap/references/REFERENCE.md
+          git diff --check
+
+      - name: Smoke-test real npm pack + isolated install outside checkout
+        shell: bash
+        run: |
+          node scripts/stage-npm-packages.mjs --allow-partial --out-dir dist/npm-smoke
+          SMOKE_DIR="$(mktemp -d)"
+          PACK_DIR="$SMOKE_DIR/tarballs"
+          APP_DIR="$SMOKE_DIR/install dir проверка"
+          mkdir -p "$PACK_DIR" "$APP_DIR"
+          for pkg in dist/npm-smoke/*; do
+            (cd "$pkg" && npm pack --pack-destination "$PACK_DIR")
+          done
+          (cd "$APP_DIR" && printf '{"name":"viberecap-smoke","private":true}\n' > package.json && npm install --omit=optional "$PACK_DIR"/*.tgz)
+          # Run installed CLI outside checkout with a spaced/Cyrillic output dir
+          "$APP_DIR/node_modules/.bin/viberecap" --version
+          "$APP_DIR/node_modules/.bin/viberecap" skill | head -n 5
+          rm -rf "$SMOKE_DIR"

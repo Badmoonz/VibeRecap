@@ -1,0 +1,42 @@
+[package]
+name = "viberecap-scanner"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ccusage-adapter-amp = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-antigravity = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-claude = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-cline = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-codebuff = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-codex = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-common = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-copilot = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-droid = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-dsh = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-gemini = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-goose = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-grok = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-hermes = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-kilo = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-kimi = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-openclaw = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-opencode = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-pi = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-qwen = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-adapter-zcode = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+ccusage-core = { git = "https://github.com/ccusage/ccusage.git", rev = "68eb2c87a91332b850421b7e9df93cb80647ebc8" }
+clap = { version = "4.5", features = ["derive"] }
+jiff = { version = "1.1.0", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo", "tzdb-bundle-platform"] }
+memchr = "2"
+regex = "1"
+ring = "0.17"
+serde_json = { version = "1", features = ["raw_value"] }
+serde = { version = "1", features = ["derive"] }
+shlex = "2"
+
+[dev-dependencies]
+sqlite = { version = "0.37.4", default-features = false, features = ["bundled", "linkage"] }
+tempfile = "3"
+zstd = { version = "0.14.5", default-features = false }
