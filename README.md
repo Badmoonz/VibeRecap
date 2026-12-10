@@ -2,18 +2,62 @@
 
 Spotify Wrapped–style 9:16 recap for your local coding agents (**Codex**, **Claude Code**, **OpenCode**, **Gemini CLI**, **Antigravity**, and 15+ more via [`ccusage`](https://github.com/ccusage/ccusage)).
 
-Generates a single self-contained offline HTML player (`recap.html`) with animated Canvas infographics, VibeBeat audio, and one-click **MP4 / WebM / PNG / ZIP** export — **100% local, zero network requests after install**.
+Your AI coding agent scans your local session logs, writes a personalized Wrapped-style story in your language (Standard, Roast, or Hype mode), and builds a self-contained offline HTML player (`recap.html`) with animated Canvas infographics, VibeBeat audio, and one-click **MP4 / WebM / PNG / ZIP** export — **100% local, zero network requests after install**.
 
-## Quick Start (zero build, requires Node.js 20+)
+## Quick Start — Personalized Recap with Your AI Agent
+
+The best way to use VibeRecap is through your coding agent: it builds the recap **and** lets you iterate on the story, tone, language, theme, background, or music right in chat.
+
+### Option 1 — Install the skill in one command (recommended)
+
+```bash
+npx skills add Badmoonz/VibeRecap --skill recap
+```
+
+Then ask your agent (**Claude Code**, **Codex**, **Cursor**, **OpenCode**, **Antigravity**, **Gemini CLI**, **VS Code / Copilot**):
+
+> *"Make my coding recap"*  
+> *"Make my 2026 recap in Roast mode"*  
+> *"Сделай мой рекап за всё время"*  
+> *"Build my recap in Japanese with the neon-wrapped theme"*
+
+Your agent will:
+1. Run `npx @badmoonz/viberecap` to scan all detected local agent logs with the prebuilt native Rust scanner (no Rust toolchain needed).
+2. Draft a custom hook, two-signal earned title, and callback closer grounded strictly in your real numbers (no raw prompts, project names, or paths ever leave your machine).
+3. Validate everything through the **Privacy Lint Guard** and output `./viberecap-output/recap.html`.
+4. Let you tweak any slide, switch Standard / Roast / Hype voice, change the language, theme preset (`vibe-dark`, `cyber-violet`, `minimal-mono`, `neon-wrapped`), background, or audio track and rebuild in seconds.
+
+### Option 2 — Without installing the skill
+
+Print the self-contained skill instructions and paste or pass them to any agent:
+
+```bash
+npx @badmoonz/viberecap skill --reference
+```
+
+### Option 3 — Inside a cloned repo
+
+The canonical skill lives at [`.agents/skills/recap/SKILL.md`](.agents/skills/recap/SKILL.md) with thin cross-platform adapters for popular clients:
+
+| Client | Entry point | How to invoke |
+| --- | --- | --- |
+| **Codex** | `.agents/skills/recap/SKILL.md` (and `.codex/skills/recap/SKILL.md`) | `$recap` or ask "Make my coding recap" |
+| **Claude Code** | `.claude/skills/recap/SKILL.md` + `CLAUDE.md` | `/recap` |
+| **Cursor** | `.cursor/rules/recap.mdc` (and `.agents/skills/`) | `@recap` |
+| **VS Code / Copilot** | `.agents/skills/recap/SKILL.md` + `.github/prompts/recap.prompt.md` | `/recap` |
+| **Antigravity / OpenCode / Gemini CLI / Amp / Goose** | `.agents/skills/recap/SKILL.md` | Built-in Agent Skills discovery |
+
+> **Privacy reminder:** share only `recap.html` or exported MP4/WebM/PNG files. Never share the sibling `.lint-blocklist.json`, which stays local (inside an auto-`.gitignore`d `./viberecap-output/`) to guard against leaking project/branch names.
+
+## Instant CLI Mode (No AI Required)
+
+Want a data-driven recap immediately without opening an agent? Run one command (requires Node.js 20+):
 
 ```bash
 npx @badmoonz/viberecap
 ```
 
-This single command:
-1. Scans all detected local coding-agent logs (`--source all --period auto`) using a prebuilt native Rust scanner installed automatically for your OS/CPU (no Rust toolchain needed).
-2. Builds a ready-to-watch `./viberecap-output/recap.html` (protected by a Privacy Lint Guard and an auto-created `./viberecap-output/.gitignore`).
-3. Prints the absolute path to `recap.html` — open it in Chrome, Edge, or Safari to play and export.
+It automatically scans all detected local coding-agent logs (`--source all --period auto`), generates a default scenario, validates privacy, and writes `./viberecap-output/recap.html`.
 
 Useful flags:
 
@@ -31,52 +75,22 @@ npx @badmoonz/viberecap --locale ru
 npx @badmoonz/viberecap --output-dir ./my-recap --out ./my-recap/2026.html
 ```
 
-> **Privacy reminder:** share only `recap.html` or exported MP4/WebM/PNG files. Never share the sibling `.lint-blocklist.json`, which stays local to guard against leaking project/branch names.
-
-## AI Storytelling & Personalization
-
-The default command builds a solid data-driven recap immediately. To let your coding agent craft a custom Wrapped-style narrative (custom hook, two-signal earned title, Standard / Roast / Hype voice, or translation into any BCP-47 language):
-
-### Option A — Without cloning the repo
-
-Print the self-contained skill directly and hand it to your agent:
-
-```bash
-npx @badmoonz/viberecap skill --reference
-```
-
-Or install the skill via the open Agent Skills ecosystem:
-
-```bash
-npx skills add Badmoonz/VibeRecap --skill recap
-```
-
-### Option B — Inside a cloned repo
-
-The canonical skill lives at [`.agents/skills/recap/SKILL.md`](.agents/skills/recap/SKILL.md) with thin cross-platform adapters for popular clients:
-
-| Client | Entry point | How to invoke |
-| --- | --- | --- |
-| **Codex** | `.agents/skills/recap/SKILL.md` (and `.codex/skills/recap/SKILL.md`) | `$recap` or ask "Make my coding recap" |
-| **Claude Code** | `.claude/skills/recap/SKILL.md` + `CLAUDE.md` | `/recap` |
-| **Cursor** | `.cursor/rules/recap.mdc` (and `.agents/skills/`) | `@recap` |
-| **VS Code / Copilot** | `.agents/skills/recap/SKILL.md` + `.github/prompts/recap.prompt.md` | `/recap` |
-| **Antigravity / OpenCode / Gemini CLI / Amp / Goose** | `.agents/skills/recap/SKILL.md` | Built-in Agent Skills discovery |
+You can always ask your agent to personalize the generated `./viberecap-output/recap.json` afterward — re-running `parse` preserves your authored edits.
 
 ## Languages
 
 - **Default:** English (`en`), with built-in **Russian (`ru`)** support.
 - **Auto-detection:** in the skill (`explicit request > prompt language > machine locale > en`); in CLI (`--locale > LC_ALL/LC_MESSAGES/LANG > Intl > en`).
-- **Any BCP-47 language:** pass `--locale ja`, `--locale es`, `--locale ar`, etc. Numbers, dates, CJK unspaced wrapping, and RTL Canvas rendering are supported; third languages require a full translated `uiLabels` dictionary (see `npx @badmoonz/viberecap skill --reference`).
+- **Any BCP-47 language:** pass `--locale ja`, `--locale es`, `--locale ar`, etc. Numbers, dates, CJK unspaced wrapping, and RTL Canvas rendering are supported; third languages require a full translated `uiLabels` dictionary (included in `npx @badmoonz/viberecap skill --reference`).
 
 ## Supported Log Sources vs. Authoring Agents
 
-Any agent above can **author** the recap story. The scanner independently measures **usage logs** across all 20 built-in `ccusage` adapters:
+Any agent above can **author and personalize** your recap story. The scanner independently measures **usage logs** across all 20 built-in `ccusage` adapters:
 
 `amp`, `antigravity`, `claude`, `cline`, `codebuff`, `codex`, `copilot`, `droid`, `dsh`, `gemini`, `goose`, `grok`, `hermes`, `kilo`, `kimi`, `openclaw`, `opencode`, `pi`, `qwen`, `zcode`.
 
 - **Token & model analytics** (input, output, cache read, cache write, quarterly models, calendar streak) work across all 20 sources.
-- **Behavioral analytics** (delegation depth, tool classes including `agents`, compactions, start-hour histogram, peak day, primary session topics) are enriched from local **Codex** rollouts when present.
+- **Behavioral analytics** (delegation depth, tool classes including `agents`, compactions, start-hour histogram, peak day, primary session focus topics) are enriched from local **Codex** rollouts when present.
 - Note: **Cursor** does not have a dedicated log adapter in `ccusage` yet, but you can still use Cursor with `@recap` to personalize a recap built from your Codex/Claude/OpenCode/etc. logs.
 
 ## Audio
