@@ -7,7 +7,10 @@ use std::{
     collections::{BTreeSet, HashMap, HashSet},
     ops::ControlFlow,
     path::{Path, PathBuf},
-    sync::LazyLock,
+    sync::{
+        LazyLock,
+        atomic::{AtomicUsize, Ordering},
+    },
     thread,
 };
 
@@ -24,6 +27,7 @@ use serde_json::{Value, json, value::RawValue};
 use crate::{
     cli::{Config, Window, rollout_dirs},
     privacy::{is_uuid, project_tokens},
+    progress,
 };
 use events::{Event, EventKey, text, timestamp};
 
@@ -127,6 +131,9 @@ pub fn scan(
         return enrichment;
     }
     let files = discover(&config.roots, diagnostics);
+    if !files.is_empty() {
+        progress::codex_files(0, files.len());
+    }
     let mut rollouts = Vec::<Rollout>::new();
     let mut thread_indices = HashMap::new();
 
@@ -396,18 +403,23 @@ fn read_files(
     window: Window,
     diagnostics: &Diagnostics,
 ) -> Vec<(usize, FileScan)> {
+    let total = files.len();
+    let step = (total / 40).max(1);
+    let completed = AtomicUsize::new(0);
     let workers = thread::available_parallelism()
         .map_or(1, usize::from)
         .min(8)
-        .min(files.len());
+        .min(total);
     let read = |index: usize| {
-        (
-            index,
-            read_rollout(&files[index], config, window, diagnostics),
-        )
+        let scan = read_rollout(&files[index], config, window, diagnostics);
+        let done = completed.fetch_add(1, Ordering::Relaxed) + 1;
+        if done == total || done.is_multiple_of(step) {
+            progress::codex_files(done, total);
+        }
+        (index, scan)
     };
     if workers <= 1 {
-        return (0..files.len()).map(read).collect();
+        return (0..total).map(read).collect();
     }
 
     let chunks = chunk_file_indexes_by_size(files, workers);

@@ -109,7 +109,7 @@ async function cmdParse(
 ): Promise<{ code: number; empty: boolean; outputDir: string; periodLabel: string }> {
   const { outputDir, forceUnlock, scannerArgs } = parseScannerArgs(argv, process.env, defaultSource);
   const target = outputDirectory(outputDir);
-  const envelope = await runScanner(REPO_ROOT, scannerArgs);
+  const envelope = await runScanner(REPO_ROOT, scannerArgs, process.env, { progress: true });
   if (target.isDefault) ensurePrivateDefaultOutputDir(target.dir);
   writeParseOutputs(target.dir, envelope, { forceUnlock });
 

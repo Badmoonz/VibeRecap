@@ -20,22 +20,24 @@ permissions:
 
 jobs:
   build-scanner:
-    name: Build scanner (${{ matrix.target }})
+    name: Build scanner (${{ matrix.label }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            target: aarch64-apple-darwin
-          - os: macos-15
-            target: x86_64-apple-darwin
+          - os: macos-14
+            label: macos-arm64+x64
+            targets: aarch64-apple-darwin x86_64-apple-darwin
           - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
+            label: linux-x64
+            targets: x86_64-unknown-linux-gnu
           - os: ubuntu-24.04-arm
-            target: aarch64-unknown-linux-gnu
+            label: linux-arm64
+            targets: aarch64-unknown-linux-gnu
           - os: windows-latest
-            target: x86_64-pc-windows-msvc
+            label: windows-x64
+            targets: x86_64-pc-windows-msvc
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -46,21 +48,27 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Ensure Rust target installed
+      - name: Ensure Rust target(s) installed
         working-directory: scanner
         shell: bash
         run: |
           rustup show active-toolchain
-          rustup target add "${{ matrix.target }}"
+          for t in ${{ matrix.targets }}; do
+            rustup target add "$t"
+          done
           rustc -vV
 
-      - name: Build scanner for ${{ matrix.target }}
-        run: node scripts/build-scanner.mjs --target ${{ matrix.target }} --by-triple --out-dir dist/release-bins
+      - name: Build scanner for ${{ matrix.label }}
+        shell: bash
+        run: |
+          for t in ${{ matrix.targets }}; do
+            node scripts/build-scanner.mjs --target "$t" --by-triple --out-dir dist/release-bins
+          done
 
       - name: Upload scanner artifact
         uses: actions/upload-artifact@v4
         with:
-          name: scanner-${{ matrix.target }}
+          name: scanner-${{ matrix.label }}
           path: dist/release-bins/*
           if-no-files-found: error
 

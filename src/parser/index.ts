@@ -7,6 +7,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { runStatsPrivacyLintGuard } from "../shared/privacy-lint.ts";
 import { isIanaTimezone, isRfc3339, SOURCE_IDS, validateScannerEnvelope, type ScannerEnvelopeV1 } from "../shared/stats-schema.ts";
+import { createScanProgress, parseProgressLine, type ScanProgressReporter } from "./progress.ts";
 
 export class CliError extends Error {
   constructor(message: string, readonly exitCode: 1 | 2 = 2) {
@@ -350,29 +351,51 @@ export async function runScanner(
   repoRoot: string,
   scannerArgs: string[],
   env: NodeJS.ProcessEnv = process.env,
+  options?: { progress?: boolean | ScanProgressReporter },
 ): Promise<ScannerEnvelopeV1> {
   const binary = resolveScannerBin(repoRoot, env);
-  const stdout = await new Promise<Buffer>((resolve, reject) => {
-    const child = spawn(binary, scannerArgs, { env: { ...env }, stdio: ["ignore", "pipe", "pipe"] });
-    const chunks: Buffer[] = [];
-    const diagnosticMessages = new Map<number, string>();
-    child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
-    createInterface({ input: child.stderr, crlfDelay: Infinity }).on("line", (line) => {
-      const diagnostic = SCANNER_DIAGNOSTICS.get(line);
-      if (diagnostic) diagnosticMessages.set(diagnostic.exitCode, diagnostic.message);
+  const reporter = options?.progress === true
+    ? createScanProgress({ env })
+    : options?.progress || undefined;
+  const childEnv: NodeJS.ProcessEnv = { ...env };
+  if (reporter && childEnv.VIBERECAP_PROGRESS === undefined) {
+    childEnv.VIBERECAP_PROGRESS = "1";
+  }
+
+  let stdout: Buffer;
+  reporter?.start();
+  try {
+    stdout = await new Promise<Buffer>((resolve, reject) => {
+      const child = spawn(binary, scannerArgs, { env: childEnv, stdio: ["ignore", "pipe", "pipe"] });
+      const chunks: Buffer[] = [];
+      const diagnosticMessages = new Map<number, string>();
+      child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
+      createInterface({ input: child.stderr, crlfDelay: Infinity }).on("line", (line) => {
+        const progressEvent = parseProgressLine(line);
+        if (progressEvent) {
+          reporter?.update(progressEvent);
+          return;
+        }
+        const diagnostic = SCANNER_DIAGNOSTICS.get(line);
+        if (diagnostic) diagnosticMessages.set(diagnostic.exitCode, diagnostic.message);
+      });
+      child.on("error", () => reject(new CliError("Не удалось запустить viberecap-scanner.", 1)));
+      child.on("close", (code) => {
+        if (code === 0) resolve(Buffer.concat(chunks));
+        else if (code === null) reject(new CliError("viberecap-scanner был прерван.", 1));
+        else {
+          const message = diagnosticMessages.get(code) ?? (code === 2
+            ? "viberecap-scanner отклонил аргументы (код 2)."
+            : `Ошибка выполнения viberecap-scanner (код ${code}).`);
+          reject(new CliError(message, code === 2 ? 2 : 1));
+        }
+      });
     });
-    child.on("error", () => reject(new CliError("Не удалось запустить viberecap-scanner.", 1)));
-    child.on("close", (code) => {
-      if (code === 0) resolve(Buffer.concat(chunks));
-      else if (code === null) reject(new CliError("viberecap-scanner был прерван.", 1));
-      else {
-        const message = diagnosticMessages.get(code) ?? (code === 2
-          ? "viberecap-scanner отклонил аргументы (код 2)."
-          : `Ошибка выполнения viberecap-scanner (код ${code}).`);
-        reject(new CliError(message, code === 2 ? 2 : 1));
-      }
-    });
-  });
+  } catch (error) {
+    reporter?.finish(false);
+    throw error;
+  }
+  reporter?.finish(true);
 
   let value: unknown;
   try {

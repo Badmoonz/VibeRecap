@@ -1,6 +1,7 @@
 mod cli;
 mod codex_enrich;
 mod privacy;
+mod progress;
 mod sources;
 mod usage;
 
@@ -50,6 +51,7 @@ fn run() -> Result<ExitCode, Error> {
         privacy::project_tokens(&mut project_tokens, path, "");
     }
     let enrichment = codex_enrich::scan(&config, window, project_tokens, &codex_diagnostics);
+    progress::phase("finalize");
     let summary = usage::summarize(
         &config,
         window,

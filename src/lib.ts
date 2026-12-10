@@ -1,4 +1,5 @@
 export { parseScannerArgs, resolveScannerBin, runScanner, SCANNER_PACKAGE_BY_PLATFORM, writeParseOutputs } from "./parser/index.ts";
+export { createScanProgress, parseProgressLine } from "./parser/progress.ts";
 export { generateDefaultRecapConfig } from "./builder/default-recap.ts";
 export {
   buildStandaloneHtml,

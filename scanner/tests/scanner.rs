@@ -1781,3 +1781,36 @@ fn codex_reads_reasoning_from_the_usage_variant_that_supplies_the_delta() {
         assert_eq!(usage["reasoningOutputTokens"], json!(expected));
     }
 }
+
+#[test]
+fn progress_env_emits_safe_stderr_events_without_polluting_stdout() {
+    let fixture = Fixture::new();
+    fixture.write(
+        "codex/progress.jsonl",
+        &[
+            meta(
+                "2026-01-01T08:00:00Z",
+                "progress-session",
+                "/tmp/super-secret-project-name",
+                "secret-branch",
+            ),
+            reasoning_count("2026-01-01T09:00:00Z", Some(2)),
+        ],
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_viberecap-scanner"))
+        .env("VIBERECAP_PROGRESS", "1")
+        .env("CODEX_HOME", fixture.0.path().join("codex"))
+        .args(["--source", "codex", "--period", "2026", "--timezone", "UTC"])
+        .output()
+        .expect("run scanner with progress");
+    assert!(output.status.success());
+    let envelope: Value = serde_json::from_slice(&output.stdout).expect("clean json stdout");
+    assert_eq!(envelope["stats"]["usage"]["outputTokens"], 20);
+    let stderr = String::from_utf8(output.stderr).expect("utf8 stderr");
+    assert!(stderr.contains("VIBERECAP_PROGRESS:phase=usage_days,"));
+    assert!(stderr.contains("VIBERECAP_PROGRESS:phase=usage_sessions,"));
+    assert!(stderr.contains("VIBERECAP_PROGRESS:phase=codex_enrich,done=1,total=1"));
+    assert!(stderr.contains("VIBERECAP_PROGRESS:phase=finalize"));
+    assert!(!stderr.contains("super-secret-project-name"));
+    assert!(!stderr.contains("secret-branch"));
+}

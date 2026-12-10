@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { EN_LABELS, resolveScannerBin, SCANNER_PACKAGE_BY_PLATFORM, SOURCE_IDS } from "../dist/lib.mjs";
+import { createScanProgress, EN_LABELS, parseProgressLine, resolveScannerBin, SCANNER_PACKAGE_BY_PLATFORM, SOURCE_IDS } from "../dist/lib.mjs";
 import { createMock, mixedFixture, mockOptions } from "./mock-scanner.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -107,4 +107,67 @@ test("resolveScannerBin finds platform optionalDependencies package and reports 
 
   const resolved = resolveScannerBin(fakeRoot, {}, process.platform, process.arch);
   assert.equal(fs.realpathSync(resolved), fs.realpathSync(binPath));
+});
+
+test("scan progress parses closed events and renders TTY bar and clean non-TTY milestones", () => {
+  assert.deepEqual(parseProgressLine("VIBERECAP_PROGRESS:phase=usage_days,done=2,total=20,source=codex"), {
+    phase: "usage_days",
+    done: 2,
+    total: 20,
+    source: "codex",
+  });
+  assert.deepEqual(parseProgressLine("VIBERECAP_PROGRESS:phase=codex_enrich,done=500,total=1000"), {
+    phase: "codex_enrich",
+    done: 500,
+    total: 1000,
+  });
+  assert.deepEqual(parseProgressLine("VIBERECAP_PROGRESS:phase=finalize"), { phase: "finalize" });
+  assert.equal(parseProgressLine("VIBERECAP_PROGRESS:phase=usage_days,done=1,total=2,source=../secret"), null);
+  assert.equal(parseProgressLine("VIBERECAP_ERR:internal"), null);
+
+  let clock = 1000;
+  const ttyChunks = [];
+  const tty = createScanProgress({
+    stream: { isTTY: true, write: (c) => { ttyChunks.push(c); return true; } },
+    env: {},
+    now: () => clock,
+  });
+  tty.start();
+  clock += 5000;
+  tty.update({ phase: "codex_enrich", done: 50, total: 100 });
+  clock += 2000;
+  tty.finish(true);
+  const ttyOut = ttyChunks.join("");
+  assert.match(ttyOut, /50% \(50\/100\)/);
+  assert.match(ttyOut, /Scan completed in 7s/);
+
+  const nonTtyChunks = [];
+  clock = 1000;
+  const nonTty = createScanProgress({
+    stream: { isTTY: false, write: (c) => { nonTtyChunks.push(c); return true; } },
+    env: {},
+    now: () => clock,
+    nonTtyDelayMs: 1000,
+  });
+  nonTty.start();
+  clock += 2000;
+  nonTty.update({ phase: "codex_enrich", done: 25, total: 100 });
+  nonTty.update({ phase: "codex_enrich", done: 30, total: 100 });
+  nonTty.update({ phase: "codex_enrich", done: 50, total: 100 });
+  nonTty.finish(true);
+  const nonTtyOut = nonTtyChunks.join("");
+  assert.doesNotMatch(nonTtyOut, /\x1b\[/);
+  assert.match(nonTtyOut, /25% \(25\/100\)/);
+  assert.doesNotMatch(nonTtyOut, /30% \(30\/100\)/);
+  assert.match(nonTtyOut, /50% \(50\/100\)/);
+
+  const silentChunks = [];
+  const silent = createScanProgress({
+    stream: { isTTY: true, write: (c) => { silentChunks.push(c); return true; } },
+    env: { VIBERECAP_PROGRESS: "0" },
+  });
+  silent.start();
+  silent.update({ phase: "finalize" });
+  silent.finish(true);
+  assert.deepEqual(silentChunks, []);
 });

@@ -6,6 +6,8 @@ use ccusage_adapter_common::{
 };
 use ccusage_core::{Diagnostics, SkipKind, cli::SharedArgs};
 
+use crate::progress;
+
 use ccusage_adapter_claude as claude;
 use ccusage_adapter_opencode as opencode;
 
@@ -35,6 +37,11 @@ pub static SOURCES: [&dyn UsageSource; 20] = [
 pub type Reports = HashMap<&'static str, ccusage_core::Result<LoadedRows>>;
 
 pub fn load(sources: &[&dyn UsageSource], shared: &SharedArgs, kind: LoadKind) -> Reports {
+    let phase = match kind {
+        LoadKind::Day => "usage_days",
+        LoadKind::Session => "usage_sessions",
+    };
+    let total = sources.len();
     let request = LoadRequest {
         kind,
         shared,
@@ -46,7 +53,9 @@ pub fn load(sources: &[&dyn UsageSource], shared: &SharedArgs, kind: LoadKind) -
         .iter()
         .all(|id| sources.iter().any(|source| source.id() == *id));
     let mut reports = Reports::new();
+    let mut completed = 0_usize;
     if paired {
+        progress::usage(phase, completed, total, "claude+opencode");
         let (tx, rx) = claims::channel();
         thread::scope(|scope| {
             let claude = scope.spawn(|| claude::SOURCE.load_with_claims(&request, tx));
@@ -58,13 +67,19 @@ pub fn load(sources: &[&dyn UsageSource], shared: &SharedArgs, kind: LoadKind) -
                         .join()
                         .unwrap_or_else(|_| Err(ccusage_core::cli_error("adapter worker failed"))),
                 );
+                completed += 1;
+                progress::usage(phase, completed, total, id);
             }
         });
     }
     for source in sources {
-        reports
-            .entry(source.id())
-            .or_insert_with(|| source.load_rows(&request));
+        if reports.contains_key(source.id()) {
+            continue;
+        }
+        progress::usage(phase, completed, total, source.id());
+        reports.insert(source.id(), source.load_rows(&request));
+        completed += 1;
+        progress::usage(phase, completed, total, source.id());
     }
     reports
 }
